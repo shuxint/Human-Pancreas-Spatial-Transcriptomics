@@ -50,6 +50,17 @@ pip install scanpy anndata numpy pandas matplotlib seaborn scipy scikit-learn
 
 ## 2. Workflow Overview 
 
+
+<p align="center">
+  <img src="mathematical_framework.png" width="100%" alt="Mathematical framework for spatial deconvolution">
+</p>
+
+<p align="center">
+  <em>Figure 1. Statistical and mathematical framework for graph-regularized spatial transcriptomic deconvolution. Theoretical extensions and schematic illustrations are included for conceptual interpretation.</em>
+</p>
+
+
+
 | Step | Script | Purpose                                                         | Input | Output |
 |------|---------|-----------------------------------------------------------------|--------|---------|
 | 1.   | `data_observation.py` | Preprocess, filter, normalize, PCA, neighbors                   | `dataset.h5ad` | `pancreas_full_pca50_neighbors.h5ad` |
