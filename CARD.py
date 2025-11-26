@@ -5,7 +5,7 @@ from pathlib import Path
 from scipy import sparse
 
 # ------------------------------
-# 路径设置（和现有工程保持一致）
+# Path configuration (consistent with the existing project)
 # ------------------------------
 SP_PATH = Path("pancreas_work/adata_sp.h5ad")
 SC_PATH = Path("pancreas_work/adata_sc.h5ad")
@@ -15,17 +15,17 @@ OUT_H5AD = Path("pancreas_work/adata_sp_card.h5ad")
 OUT_CSV  = Path("pancreas_work/card_proportions.csv")
 
 # ------------------------------
-# 超参数（可以酌情调）
+# Hyperparameters (adjust as needed)
 # ------------------------------
-LAMBDA_REG = 0.1     # 空间正则 λ
-LR         = 1e-4    # 学习率（小一点避免数值爆炸）
-N_ITER     = 500     # 迭代次数
+LAMBDA_REG = 0.1     # Spatial regularization lambda
+LR         = 1e-4    # Learning rate (small to avoid numerical instability)
+N_ITER     = 500     # Number of iterations
 PRINT_EVERY = 50
 
 
-# --------- 和 baseline_model 保持一致的一些小函数 ---------
+# --------- Helper functions consistent with baseline_model ---------
 def pick_layer(adata, prefer=("normalized", "log_normalized", "X")):
-    """从 AnnData 中选择一个表达矩阵层，逻辑复制自 baseline_model.py。"""
+    """Select an expression matrix layer from AnnData, following baseline_model.py."""
     for key in prefer:
         if key == "X":
             return adata.X, "X"
@@ -35,27 +35,27 @@ def pick_layer(adata, prefer=("normalized", "log_normalized", "X")):
 
 
 def to_dense(x):
-    """把稀疏矩阵转成 dense numpy array。"""
+    """Convert a sparse matrix to a dense NumPy array."""
     if sparse.issparse(x):
         return x.toarray()
     return np.asarray(x)
 
 
 def assert_finite(name, arr):
-    """检查矩阵里是否存在 NaN / Inf，有就直接报错，不做填补。"""
+    """Check for NaN or Inf and raise an error without imputation."""
     a = np.asarray(arr)
     if not np.isfinite(a).all():
         n_nan    = np.isnan(a).sum()
         n_posinf = np.isposinf(a).sum()
         n_neginf = np.isneginf(a).sum()
         raise ValueError(
-            f"[ERR] {name} 包含非法值：nan={n_nan}, +inf={n_posinf}, -inf={n_neginf}"
+            f"[ERR] {name} contains invalid values: nan={n_nan}, +inf={n_posinf}, -inf={n_neginf}"
         )
     print(f"[CHECK] {name}: all finite, shape={a.shape}")
 
 
 # ------------------------------
-# 1. 按照 baseline 的方式构造 Y, X_ref, W_init, L
+# 1. Construct Y, X_ref, W_init, and L following the baseline approach
 # ------------------------------
 def load_data():
     print("[INFO] Loading AnnData...")
@@ -63,34 +63,34 @@ def load_data():
     adata_sc = ad.read_h5ad(SC_PATH)
 
     if "cell_type" not in adata_sc.obs:
-        raise KeyError("adata_sc.obs 里缺少 'cell_type' 列（baseline 就依赖这个）")
+        raise KeyError("adata_sc.obs is missing the 'cell_type' column required by the baseline")
 
-    # ---- 1) 从 layer 里选出表达矩阵，和 baseline_model 完全同一逻辑 ----
-    Y_mat, sp_layer = pick_layer(adata_sp)      # 可能是 genes×spots 或 spots×genes
-    X_sc_all, sc_layer = pick_layer(adata_sc)   # 单细胞表达
+    # ---- 1) Select expression matrices using the same logic as baseline_model ----
+    Y_mat, sp_layer = pick_layer(adata_sp)      # May be genes x spots or spots x genes
+    X_sc_all, sc_layer = pick_layer(adata_sc)   # Single-cell expression
 
     genes_sp = pd.Index(adata_sp.var_names)
     genes_sc = pd.Index(adata_sc.var_names)
     genes = genes_sp.intersection(genes_sc)
     if len(genes) < 500:
-        raise ValueError(f"交集基因数太少：{len(genes)}")
+        raise ValueError(f"Too few shared genes: {len(genes)}")
 
     sp_idx = genes_sp.get_indexer(genes)
     sc_idx = genes_sc.get_indexer(genes)
 
-    # 根据维度判断是 (cells×genes) 还是 (genes×cells)
+    # Determine orientation from dimensions: (cells x genes) or (genes x cells)
     Y_sel = Y_mat[:, sp_idx] if Y_mat.shape[1] == len(genes_sp) else Y_mat[sp_idx, :]
     X_sc_sel = X_sc_all[:, sc_idx] if X_sc_all.shape[1] == len(genes_sc) else X_sc_all[sc_idx, :]
 
-    Y = to_dense(Y_sel)      # 可能是 G×S 或 S×G
+    Y = to_dense(Y_sel)      # May be G x S or S x G
     X_sc = to_dense(X_sc_sel)
 
-    # baseline 的做法：保证 Y 的“行”是 gene 轴
+    # Follow the baseline convention: rows of Y represent genes
     if Y.shape[0] != len(genes) and Y.shape[1] == len(genes):
         Y = Y.T
-    assert Y.shape[0] == len(genes), f"Y 基因轴错误：{Y.shape}"
+    assert Y.shape[0] == len(genes), f"Incorrect gene axis in Y: {Y.shape}"
 
-    # ---- 2) 构造参考矩阵 X_ref（每个 cell type 的平均表达） ----
+    # ---- 2) Construct X_ref using mean expression for each cell type ----
     cell_types = adata_sc.obs["cell_type"].astype(str).values
     ct_levels = pd.Index(sorted(pd.unique(cell_types)))
 
@@ -98,50 +98,50 @@ def load_data():
     for ct in ct_levels:
         mask = (cell_types == ct)
         if mask.sum() == 0:
-            raise ValueError(f"[ERR] cell_type='{ct}' 在单细胞中没有细胞，无法求平均表达")
+            raise ValueError(f"[ERR] cell_type='{ct}' has no cells in the single-cell data; mean expression cannot be computed")
         X_cols.append(X_sc[mask].mean(axis=0))
-    X_ref = np.column_stack(X_cols)   # 形状可能是 G×K 或 K×G
+    X_ref = np.column_stack(X_cols)   # Shape may be G x K or K x G
 
-    # baseline 的做法：保证 X_ref 也是“基因为行”
+    # Follow the baseline convention: rows of X_ref represent genes
     if X_ref.shape[0] != len(genes) and X_ref.shape[1] == len(genes):
         X_ref = X_ref.T
-    assert X_ref.shape == (len(genes), len(ct_levels)), f"X_ref 形状异常：{X_ref.shape}"
+    assert X_ref.shape == (len(genes), len(ct_levels)), f"Unexpected X_ref shape: {X_ref.shape}"
 
     G, S = Y.shape
     K = X_ref.shape[1]
     print(f"[INFO] shapes: Genes={G}, Spots={S}, CellTypes={K}")
 
-    # ---- 3) 读取 Laplacian L ----
+    # ---- 3) Load Laplacian L ----
     if "graph_L" not in adata_sp.obsp:
-        raise KeyError("[ERR] adata_sp.obsp 里没有 'graph_L'，请先跑 mock_spacial.py")
+        raise KeyError("[ERR] adata_sp.obsp is missing 'graph_L'; run mock_spacial.py first")
     L = adata_sp.obsp["graph_L"]
     if not sparse.issparse(L):
         L = sparse.csr_matrix(L)
     L = L.astype(np.float64)
 
     if L.shape[0] != S or L.shape[1] != S:
-        raise ValueError(f"[ERR] L 形状应为 (Spots×Spots) = ({S},{S})，实际是 {L.shape}")
+        raise ValueError(f"[ERR] L must have shape (Spots x Spots) = ({S},{S}); found {L.shape}")
 
-    # ---- 4) baseline 的 W_init（线性最小二乘结果） ----
+    # ---- 4) Baseline W_init (linear least-squares estimates) ----
     if not W_LINEAR_CSV.exists():
-        raise FileNotFoundError(f"[ERR] 找不到 {W_LINEAR_CSV}，请先跑 baseline_model.py")
+        raise FileNotFoundError(f"[ERR] Cannot find {W_LINEAR_CSV}; run baseline_model.py first")
 
     dfW_init = pd.read_csv(W_LINEAR_CSV, index_col=0)
     W_init = dfW_init.values.astype(np.float64)   # Spots×CellTypes = S×K
     ct_from_W = dfW_init.columns.astype(str)
 
     if W_init.shape != (S, K):
-        raise ValueError(f"[ERR] W_init 形状异常：{W_init.shape}，应为 ({S},{K})")
+        raise ValueError(f"[ERR] Unexpected W_init shape: {W_init.shape}; expected ({S},{K})")
 
-    # 保证 cell type 顺序一致
+    # Ensure consistent cell-type ordering
     if list(ct_from_W) != list(ct_levels):
-        # 用 baseline 的列顺序重排 X_ref
+        # Reorder X_ref to match the baseline column order
         order = [ct_levels.get_loc(ct) for ct in ct_from_W]
         X_ref = X_ref[:, order]
         ct_levels = ct_from_W
         print("[INFO] Re-ordered X_ref to match W_init columns")
 
-    # ---- 5) 严格检查所有矩阵是否无 NaN / Inf ----
+    # ---- 5) Strictly check all matrices for NaN or Inf ----
     assert_finite("Y (G×S)", Y)
     assert_finite("X_ref (G×K)", X_ref)
     assert_finite("W_init (S×K)", W_init)
@@ -154,7 +154,7 @@ def load_data():
 
 
 # ------------------------------
-# 2. 按论文目标函数优化 W
+# 2. Optimize W using the objective function in the paper
 #     min_W ||Y - X_ref W^T||_F^2 + λ Tr(W^T L W)
 # ------------------------------
 def card_optimize(Y, X_ref, L, W_init,
@@ -186,16 +186,16 @@ def card_optimize(Y, X_ref, L, W_init,
         grad_data = 2.0 * (E.T @ X)
 
         # ----- spatial term -----
-        # Tr(W^T L W) 的梯度 = 2 L W
+        # Tr(W^T L W) gradient = 2 L W
         LW = L.dot(W)                     # S×K
         grad_spatial = 2.0 * lambda_reg * LW
 
         grad = grad_data + grad_spatial
 
-        # ---- 梯度下降更新 ----
+        # ---- Gradient descent update ----
         W -= lr * grad
 
-        # ---- 投影：非负 + 每行和为 1 ----
+        # ---- Projection: nonnegativity and unit row sums ----
         W[W < 0] = 0.0
         row_sums = W.sum(axis=1, keepdims=True)
         row_sums[row_sums == 0] = 1.0
@@ -211,25 +211,25 @@ def card_optimize(Y, X_ref, L, W_init,
                 f"data={data_loss:.6e} | spatial={spatial_term:.6e}"
             )
 
-            # 再次检查没有 NaN（防止数值爆炸）
+            # Check again for NaN to prevent numerical instability
             if not np.isfinite(total_loss):
                 raise FloatingPointError(
-                    f"Loss 在 iter={it} 变成 NaN/Inf，"
-                    f"请尝试减小 LR 或 LAMBDA_REG。"
+                    f"Loss became NaN/Inf at iteration {it}; "
+                    f"try reducing LR or LAMBDA_REG."
                 )
 
     return W
 
 
 # ------------------------------
-# 3. 主函数
+# 3. Main function
 # ------------------------------
 def main():
     adata_sp, Y, X_ref, L, W_init, ct_names = load_data()
 
     W_card = card_optimize(Y, X_ref, L, W_init)
 
-    # 写回 AnnData & CSV
+    # Save results to AnnData and CSV
     adata_sp.obsm["W_card"] = W_card
     adata_sp.uns["card_cell_types"] = ct_names
 
