@@ -155,3 +155,9 @@ python baseline_model.py
 - Ensure sufficient memory (>8 GB RAM) for PCA and matrix operations.
 
 ---
+
+
+---
+
+## 7. Mathematical Foundations and Statistical Theory
+
