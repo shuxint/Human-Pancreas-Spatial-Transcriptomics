@@ -167,40 +167,50 @@ python baseline_model.py
 Let the observed spatial transcriptomic expression matrix, reference
 signature matrix, and latent cell-type composition matrix be defined as
 
-$$
+
+```math
 Y\in\mathbb{R}^{G\times S},\qquad
 X\in\mathbb{R}^{G\times K},\qquad
 W\in\mathbb{R}_{+}^{K\times S}.
-$$
+```
+
 
 The underlying linear mixture model is
 
-$$
+
+```math
 Y=XW+E,
-$$
+```
+
 
 where the stochastic error matrix is denoted by $E$. At the
 individual gene and spatial-location level,
 
-$$
+
+```math
 Y_{gs}=\sum_{k=1}^{K}X_{gk}W_{ks}+\varepsilon_{gs}.
-$$
+```
+
 
 Under the working assumption of independent Gaussian errors,
 
-$$
+
+```math
 \varepsilon_{gs}\sim\mathcal{N}(0,\sigma^2),
-$$
+```
+
 
 the negative log-likelihood is
 
-$$
+
+```math
 -\ell(W,\sigma^2)
 =
 \frac{GS}{2}\log(2\pi\sigma^2)
 +
 \frac{1}{2\sigma^2}\|Y-XW\|_F^2.
-$$
+```
+
 
 Consequently, maximum likelihood estimation under fixed variance
 reduces to a least-squares optimization problem.
@@ -209,23 +219,29 @@ reduces to a least-squares optimization problem.
 
 The unconstrained least-squares estimator is
 
-$$
+
+```math
 \widehat W=(X^\top X)^{-1}X^\top Y,
-$$
+```
+
 
 provided that the reference matrix has full column rank.
 
 Consider the singular value decomposition
 
-$$
+
+```math
 X=U\Sigma V^\top.
-$$
+```
+
 
 The numerical stability of the inverse problem is governed by
 
-$$
+
+```math
 \kappa_2(X)=\frac{\sigma_{\max}(X)}{\sigma_{\min}(X)}.
-$$
+```
+
 
 Highly correlated cell-type expression signatures produce small
 singular values, potentially amplifying measurement noise and
@@ -237,43 +253,53 @@ of structured regularization.
 Let $A$ denote a symmetric, nonnegative spatial adjacency matrix.
 The corresponding degree matrix and graph Laplacian are
 
-$$
+
+```math
 D_{ss}=\sum_{r=1}^{S}A_{sr},
 \qquad L=D-A.
-$$
+```
+
 
 The spatial regularization functional is
 
-$$
-\mathcal{R}(W)=\operatorname{Tr}(WLW^\top).
-$$
+
+```math
+\mathcal{R}(W)=\mathrm{Tr}(WLW^\top).
+```
+
 
 Expanding the trace gives
 
-$$
-\operatorname{Tr}(WLW^\top)
+
+```math
+\mathrm{Tr}(WLW^\top)
 =
 \frac{1}{2}
 \sum_{s=1}^{S}\sum_{r=1}^{S}
 A_{sr}\|w_s-w_r\|_2^2.
-$$
+```
+
 
 This identity establishes the equivalence between graph-based
 regularization and weighted pairwise compositional smoothing.
 
 Because the adjacency matrix is symmetric and nonnegative,
 
-$$
+
+```math
 L\succeq 0.
-$$
+```
+
 
 For a connected graph,
 
-$$
-\operatorname{Null}(L)
+
+```math
+\mathrm{Null}(L)
 =
-\operatorname{span}\{\mathbf{1}_S\}.
-$$
+\mathrm{span}\{\mathbf{1}_S\}.
+```
+
 
 Therefore, zero spatial Dirichlet energy corresponds to a
 spatially constant composition field.
@@ -282,14 +308,16 @@ spatially constant composition field.
 
 The CARD-inspired estimator is formulated as
 
-$$
+
+```math
 \widehat W_\lambda=
-\underset{W\geq 0}{\operatorname{argmin}}
+\underset{W\geq 0}{\mathrm{argmin}}
 \left\{
 \|Y-XW\|_F^2+
-\lambda\operatorname{Tr}(WLW^\top)
+\lambda\mathrm{Tr}(WLW^\top)
 \right\}.
-$$
+```
+
 
 The regularization parameter controls the trade-off between
 transcriptomic reconstruction and spatial coherence.
@@ -302,46 +330,56 @@ between neighboring composition estimates.
 
 Define the objective function
 
-$$
+
+```math
 \mathcal{J}(W)=
 \|Y-XW\|_F^2+
-\lambda\operatorname{Tr}(WLW^\top).
-$$
+\lambda\mathrm{Tr}(WLW^\top).
+```
+
 
 The differential of the reconstruction term is
 
-$$
+
+```math
 d\|Y-XW\|_F^2
 =
-2\operatorname{Tr}
+2\mathrm{Tr}
 \left[(XW-Y)^\top X\,dW\right].
-$$
+```
+
 
 For symmetric $L$, the spatial differential is
 
-$$
-d\operatorname{Tr}(WLW^\top)
+
+```math
+d\mathrm{Tr}(WLW^\top)
 =
-2\operatorname{Tr}\left[(WL)^\top dW\right].
-$$
+2\mathrm{Tr}\left[(WL)^\top dW\right].
+```
+
 
 Combining both components yields
 
-$$
+
+```math
 \nabla_W\mathcal{J}(W)
 =
 2X^\top(XW-Y)+2\lambda WL.
-$$
+```
+
 
 The Hessian under column-wise vectorization is
 
-$$
+
+```math
 H_\lambda=
 2\left[
 I_S\otimes X^\top X+
 \lambda L\otimes I_K
 \right].
-$$
+```
+
 
 The objective is convex whenever $\lambda\geq0$.
 Full column rank of $X$ is sufficient for strict convexity
@@ -351,30 +389,36 @@ and uniqueness of the unconstrained minimizer.
 
 The first-order stationarity condition is
 
-$$
+
+```math
 X^\top XW+\lambda WL=X^\top Y.
-$$
+```
+
 
 This constitutes a Sylvester matrix equation.
 
 Using the identity
 
-$$
-\operatorname{vec}(ABC)
+
+```math
+\mathrm{vec}(ABC)
 =
-(C^\top\otimes A)\operatorname{vec}(B),
-$$
+(C^\top\otimes A)\mathrm{vec}(B),
+```
+
 
 the corresponding linear system becomes
 
-$$
+
+```math
 \left[
 I_S\otimes X^\top X+
 \lambda L\otimes I_K
-\right]\operatorname{vec}(W)
+\right]\mathrm{vec}(W)
 =
-\operatorname{vec}(X^\top Y).
-$$
+\mathrm{vec}(X^\top Y).
+```
+
 
 Although this representation is theoretically useful, explicit
 construction of the Kronecker matrix is computationally
@@ -384,50 +428,62 @@ prohibitive for large spatial transcriptomic datasets.
 
 Consider the eigendecompositions
 
-$$
+
+```math
 X^\top X=UBU^\top,
 \qquad
 L=QMQ^\top,
-$$
+```
+
 
 where
 
-$$
-B=\operatorname{diag}(b_1,\ldots,b_K),
+
+```math
+B=\mathrm{diag}(b_1,\ldots,b_K),
 \qquad
-M=\operatorname{diag}(\mu_1,\ldots,\mu_S).
-$$
+M=\mathrm{diag}(\mu_1,\ldots,\mu_S).
+```
+
 
 Define the transformed coefficient matrix
 
-$$
+
+```math
 Z=U^\top WQ.
-$$
+```
+
 
 The Sylvester equation then reduces elementwise to
 
-$$
+
+```math
 (b_i+\lambda\mu_j)Z_{ij}
 =
 (U^\top X^\top YQ)_{ij}.
-$$
+```
+
 
 Hence,
 
-$$
+
+```math
 \widehat Z_{ij}
 =
 \frac{(U^\top X^\top YQ)_{ij}}
 {b_i+\lambda\mu_j}.
-$$
+```
+
 
 The corresponding spectral shrinkage factor is
 
-$$
+
+```math
 h_{ij}(\lambda)
 =
 \frac{b_i}{b_i+\lambda\mu_j}.
-$$
+```
+
 
 High-frequency graph components undergo stronger attenuation,
 providing a spectral interpretation of spatial regularization
@@ -438,22 +494,27 @@ as a graph-based low-pass filter.
 For the spatial abundance field associated with cell type $k$,
 define
 
-$$
+
+```math
 u_k=W_{k,:}^\top.
-$$
+```
+
 
 An intrinsic Gaussian conditional autoregressive prior admits
 the formal density
 
-$$
+
+```math
 p(u_k\mid\tau)
 \propto
 \exp\left(-\frac{\tau}{2}u_k^\top Lu_k\right).
-$$
+```
+
 
 The corresponding full conditional distribution is
 
-$$
+
+```math
 u_{ks}\mid u_{k,-s},\tau
 \sim
 \mathcal{N}
@@ -461,7 +522,8 @@ u_{ks}\mid u_{k,-s},\tau
 \frac{\sum_r A_{sr}u_{kr}}{D_{ss}},
 \frac{1}{\tau D_{ss}}
 \right).
-$$
+```
+
 
 The conditional expectation is therefore a weighted average
 of neighboring spatial abundances.
@@ -469,20 +531,24 @@ of neighboring spatial abundances.
 Combining the Gaussian working likelihood with the CAR penalty
 produces the negative log-posterior
 
-$$
+
+```math
 -\log p(W\mid Y)
 =
 \frac{1}{2\sigma^2}\|Y-XW\|_F^2
 +
-\frac{\tau}{2}\operatorname{Tr}(WLW^\top)
+\frac{\tau}{2}\mathrm{Tr}(WLW^\top)
 +C.
-$$
+```
+
 
 The relationship between regularization and prior precision is
 
-$$
+
+```math
 \lambda=\sigma^2\tau.
-$$
+```
+
 
 The intrinsic CAR prior is improper without an identifying
 constraint or other suitable treatment of the graph null space.
@@ -494,26 +560,34 @@ reproduction of the original CARD probability model.
 
 The nonnegative optimization problem admits the Lagrangian
 
-$$
+
+```math
 \mathscr{L}(W,\Gamma)
 =
-\mathcal{J}(W)-\operatorname{Tr}(\Gamma^\top W).
-$$
+\mathcal{J}(W)-\mathrm{Tr}(\Gamma^\top W).
+```
+
 
 The necessary and sufficient KKT conditions for this convex
 problem are
 
-$$
+
+```math
 W\geq0,\qquad \Gamma\geq0,
-$$
+```
 
-$$
+
+
+```math
 2X^\top(XW-Y)+2\lambda WL-\Gamma=0,
-$$
+```
 
-$$
+
+
+```math
 \Gamma\odot W=0.
-$$
+```
+
 
 Complementary slackness characterizes the relationship between
 active nonnegativity constraints and the estimated cell-type
@@ -523,31 +597,40 @@ abundances.
 
 Let the stochastic or full-batch gradient be
 
-$$
+
+```math
 g_t=\nabla_W\mathcal{J}(W_{t-1}).
-$$
+```
+
 
 The Adam first- and second-moment estimates are
 
-$$
-m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,
-$$
 
-$$
+```math
+m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,
+```
+
+
+
+```math
 v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^{\odot2}.
-$$
+```
+
 
 Bias-corrected moment estimates are
 
-$$
+
+```math
 \widehat m_t=\frac{m_t}{1-\beta_1^t},
 \qquad
 \widehat v_t=\frac{v_t}{1-\beta_2^t}.
-$$
+```
+
 
 The projected update is
 
-$$
+
+```math
 W_t=
 \max\left\{
 0,
@@ -555,7 +638,8 @@ W_{t-1}-
 \eta\frac{\widehat m_t}
 {\sqrt{\widehat v_t}+\epsilon}
 \right\}.
-$$
+```
+
 
 All nonlinear operations are applied elementwise.
 The projection preserves nonnegativity throughout optimization.
@@ -571,34 +655,41 @@ full-graph objective.
 Under the correctly specified unconstrained Gaussian linear model,
 the spectral estimator has expectation
 
-$$
+
+```math
 \mathbb{E}[\widehat Z_{ij}]
 =
 \frac{b_i}{b_i+\lambda\mu_j}Z_{ij}^{*}.
-$$
+```
+
 
 Its regularization-induced bias is
 
-$$
-\operatorname{Bias}(\widehat Z_{ij})
+
+```math
+\mathrm{Bias}(\widehat Z_{ij})
 =
 -\frac{\lambda\mu_j}
 {b_i+\lambda\mu_j}Z_{ij}^{*}.
-$$
+```
+
 
 Under independent homoscedastic errors,
 
-$$
-\operatorname{Var}(\widehat Z_{ij})
+
+```math
+\mathrm{Var}(\widehat Z_{ij})
 =
 \frac{\sigma^2b_i}
 {(b_i+\lambda\mu_j)^2}.
-$$
+```
+
 
 Consequently,
 
-$$
-\operatorname{MSE}_{ij}(\lambda)
+
+```math
+\mathrm{MSE}_{ij}(\lambda)
 =
 \frac{
 \lambda^2\mu_j^2(Z_{ij}^{*})^2+
@@ -606,7 +697,8 @@ $$
 }{
 (b_i+\lambda\mu_j)^2
 }.
-$$
+```
+
 
 This decomposition formally explains the statistical trade-off
 between variance reduction and regularization-induced bias.
@@ -615,31 +707,37 @@ between variance reduction and regularization-induced bias.
 
 Define the vectorized design and penalty matrices
 
-$$
+
+```math
 \mathcal{X}=I_S\otimes X,
 \qquad
 P=L\otimes I_K.
-$$
+```
+
 
 The unconstrained smoothing matrix is
 
-$$
+
+```math
 S_\lambda=
 \mathcal{X}
 (\mathcal{X}^\top\mathcal{X}+\lambda P)^{-1}
 \mathcal{X}^\top.
-$$
+```
+
 
 Its effective degrees of freedom are
 
-$$
-\operatorname{df}(\lambda)
+
+```math
+\mathrm{df}(\lambda)
 =
-\operatorname{Tr}(S_\lambda)
+\mathrm{Tr}(S_\lambda)
 =
 \sum_{i=1}^{K}\sum_{j=1}^{S}
 \frac{b_i}{b_i+\lambda\mu_j}.
-$$
+```
+
 
 Increasing regularization reduces model flexibility by
 attenuating nonconstant spatial components.
@@ -648,20 +746,24 @@ attenuating nonconstant spatial components.
 
 Let
 
-$$
+
+```math
 M_\lambda=
 \mathcal{X}^\top\mathcal{X}+\lambda P.
-$$
+```
+
 
 The sampling covariance of the unconstrained estimator is
 
-$$
-\operatorname{Cov}(\widehat w_\lambda)
+
+```math
+\mathrm{Cov}(\widehat w_\lambda)
 =
 \sigma^2M_\lambda^{-1}
 \mathcal{X}^\top\mathcal{X}
 M_\lambda^{-1}.
-$$
+```
+
 
 This expression differs from the Bayesian posterior covariance,
 which additionally reflects the assumed prior precision.
@@ -673,7 +775,8 @@ nonnegativity constraints or post-hoc normalization.
 
 Cell-type composition vectors belong to the probability simplex
 
-$$
+
+```math
 \Delta^{K-1}
 =
 \left\{
@@ -681,33 +784,40 @@ p\in\mathbb{R}^{K}:
 p_k\geq0,\;
 \sum_{k=1}^{K}p_k=1
 \right\}.
-$$
+```
+
 
 For a nonzero nonnegative abundance vector,
 
-$$
+
+```math
 p=g(w)=\frac{w}{\mathbf{1}^\top w}.
-$$
+```
+
 
 The Jacobian of the normalization mapping is
 
-$$
+
+```math
 J_g(w)
 =
 \frac{I_K}{\mathbf{1}^\top w}
 -
 \frac{w\mathbf{1}^\top}
 {(\mathbf{1}^\top w)^2}.
-$$
+```
+
 
 Given an abundance covariance matrix $\Sigma_w$,
 the multivariate delta method gives
 
-$$
-\operatorname{Cov}(\widehat p)
+
+```math
+\mathrm{Cov}(\widehat p)
 \approx
 J_g(w)\Sigma_wJ_g(w)^\top.
-$$
+```
+
 
 The resulting covariance matrix is singular because the
 normalized components satisfy a deterministic sum constraint.
@@ -716,27 +826,33 @@ normalized components satisfy a deterministic sum constraint.
 
 For a candidate regularization grid,
 
-$$
+
+```math
 \Lambda=\{0.01,0.1,1,10\},
-$$
+```
+
 
 a general cross-validation criterion is
 
-$$
-\operatorname{CV}(\lambda)
+
+```math
+\mathrm{CV}(\lambda)
 =
 \frac{1}{F}
 \sum_{f=1}^{F}
 \mathcal{E}_f(\lambda).
-$$
+```
+
 
 The selected regularization coefficient satisfies
 
-$$
+
+```math
 \widehat\lambda=
-\underset{\lambda\in\Lambda}{\operatorname{argmin}}
-\operatorname{CV}(\lambda).
-$$
+\underset{\lambda\in\Lambda}{\mathrm{argmin}}
+\mathrm{CV}(\lambda).
+```
+
 
 Spatial dependence can invalidate independence assumptions
 under conventional random partitioning. Spatially blocked
@@ -753,40 +869,46 @@ rather than additional experiments reported in the original study.
 When gene-level measurement errors exhibit covariance
 $\Sigma_G$, a generalized reconstruction objective is
 
-$$
+
+```math
 \mathcal{J}_{GLS}(W)
 =
-\operatorname{Tr}
+\mathrm{Tr}
 \left[
 (Y-XW)^\top\Sigma_G^{-1}(Y-XW)
 \right]
 +
-\lambda\operatorname{Tr}(WLW^\top).
-$$
+\lambda\mathrm{Tr}(WLW^\top).
+```
+
 
 Its gradient is
 
-$$
+
+```math
 \nabla_W\mathcal{J}_{GLS}
 =
 2X^\top\Sigma_G^{-1}(XW-Y)
 +
 2\lambda WL.
-$$
+```
+
 
 ### 9.2 Adaptive Spatial Regularization
 
 Spatially heterogeneous tissue boundaries motivate
 edge-specific regularization coefficients.
 
-$$
+
+```math
 \mathcal{R}_{adaptive}(W)
 =
 \frac{1}{2}
 \sum_{s,r}
 \lambda_{sr}A_{sr}
 \|w_s-w_r\|_2^2.
-$$
+```
+
 
 A symmetric and nonnegative adaptive weighting scheme
 preserves convexity while allowing the strength of spatial
@@ -797,59 +919,71 @@ smoothing to vary across tissue regions.
 For raw transcriptomic counts, a negative binomial model
 provides an alternative to Gaussian reconstruction.
 
-$$
-Y_{gs}\sim\operatorname{NB}(\mu_{gs},\phi_g),
-$$
 
-$$
+```math
+Y_{gs}\sim\mathrm{NB}(\mu_{gs},\phi_g),
+```
+
+
+
+```math
 \mu_{gs}
 =
 l_s\sum_{k=1}^{K}X_{gk}W_{ks},
-$$
+```
+
 
 where $l_s$ denotes a spatial-location-specific library-size
 factor.
 
 Under a mean-dispersion parameterization,
 
-$$
-\operatorname{Var}(Y_{gs})
+
+```math
+\mathrm{Var}(Y_{gs})
 =
 \mu_{gs}+\phi_g\mu_{gs}^{2}.
-$$
+```
+
 
 A spatially regularized likelihood estimator may be defined as
 
-$$
+
+```math
 \widehat W=
-\underset{W\geq0}{\operatorname{argmin}}
+\underset{W\geq0}{\mathrm{argmin}}
 \left\{
 -\ell_{\mathrm{NB}}(W)
 +
-\lambda\operatorname{Tr}(WLW^\top)
+\lambda\mathrm{Tr}(WLW^\top)
 \right\}.
-$$
+```
+
 
 ### 9.4 Bayesian Posterior Precision
 
 For the unconstrained Gaussian model with a suitable
 Gaussian prior, the posterior precision matrix is
 
-$$
+
+```math
 Q_{\mathrm{post}}
 =
 \sigma^{-2}(I_S\otimes X^\top X)
 +
 \tau(L\otimes I_K).
-$$
+```
+
 
 When this matrix is positive definite,
 
-$$
+
+```math
 \Sigma_{\mathrm{post}}
 =
 Q_{\mathrm{post}}^{-1}.
-$$
+```
+
 
 Posterior uncertainty may subsequently be propagated
 through the compositional normalization mapping.
