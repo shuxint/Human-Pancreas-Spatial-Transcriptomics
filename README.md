@@ -161,3 +161,733 @@ python baseline_model.py
 
 ## 7. Mathematical Foundations and Statistical Theory
 
+
+### 7.1 Statistical Formulation of Spatial Deconvolution
+
+Let the observed spatial transcriptomic expression matrix, reference
+signature matrix, and latent cell-type composition matrix be defined as
+
+$$
+Y\in\mathbb{R}^{G\times S},\qquad
+X\in\mathbb{R}^{G\times K},\qquad
+W\in\mathbb{R}_{+}^{K\times S}.
+$$
+
+The underlying linear mixture model is
+
+$$
+Y=XW+E,
+$$
+
+where the stochastic error matrix is denoted by $E$. At the
+individual gene and spatial-location level,
+
+$$
+Y_{gs}=\sum_{k=1}^{K}X_{gk}W_{ks}+\varepsilon_{gs}.
+$$
+
+Under the working assumption of independent Gaussian errors,
+
+$$
+\varepsilon_{gs}\sim\mathcal{N}(0,\sigma^2),
+$$
+
+the negative log-likelihood is
+
+$$
+-\ell(W,\sigma^2)
+=
+\frac{GS}{2}\log(2\pi\sigma^2)
++
+\frac{1}{2\sigma^2}\|Y-XW\|_F^2.
+$$
+
+Consequently, maximum likelihood estimation under fixed variance
+reduces to a least-squares optimization problem.
+
+### 7.2 Identifiability and Numerical Conditioning
+
+The unconstrained least-squares estimator is
+
+$$
+\widehat W=(X^\top X)^{-1}X^\top Y,
+$$
+
+provided that the reference matrix has full column rank.
+
+Consider the singular value decomposition
+
+$$
+X=U\Sigma V^\top.
+$$
+
+The numerical stability of the inverse problem is governed by
+
+$$
+\kappa_2(X)=\frac{\sigma_{\max}(X)}{\sigma_{\min}(X)}.
+$$
+
+Highly correlated cell-type expression signatures produce small
+singular values, potentially amplifying measurement noise and
+increasing estimation variance. This motivates the introduction
+of structured regularization.
+
+### 7.3 Graph Laplacian and Spatial Dirichlet Energy
+
+Let $A$ denote a symmetric, nonnegative spatial adjacency matrix.
+The corresponding degree matrix and graph Laplacian are
+
+$$
+D_{ss}=\sum_{r=1}^{S}A_{sr},
+\qquad L=D-A.
+$$
+
+The spatial regularization functional is
+
+$$
+\mathcal{R}(W)=\operatorname{Tr}(WLW^\top).
+$$
+
+Expanding the trace gives
+
+$$
+\operatorname{Tr}(WLW^\top)
+=
+\frac{1}{2}
+\sum_{s=1}^{S}\sum_{r=1}^{S}
+A_{sr}\|w_s-w_r\|_2^2.
+$$
+
+This identity establishes the equivalence between graph-based
+regularization and weighted pairwise compositional smoothing.
+
+Because the adjacency matrix is symmetric and nonnegative,
+
+$$
+L\succeq 0.
+$$
+
+For a connected graph,
+
+$$
+\operatorname{Null}(L)
+=
+\operatorname{span}\{\mathbf{1}_S\}.
+$$
+
+Therefore, zero spatial Dirichlet energy corresponds to a
+spatially constant composition field.
+
+### 7.4 Spatially Regularized Objective Function
+
+The CARD-inspired estimator is formulated as
+
+$$
+\widehat W_\lambda=
+\underset{W\geq 0}{\operatorname{argmin}}
+\left\{
+\|Y-XW\|_F^2+
+\lambda\operatorname{Tr}(WLW^\top)
+\right\}.
+$$
+
+The regularization parameter controls the trade-off between
+transcriptomic reconstruction and spatial coherence.
+
+When $\lambda=0$, the optimization separates across spatial
+locations. Increasing $\lambda$ induces stronger dependence
+between neighboring composition estimates.
+
+### 7.5 Matrix Differential Calculus
+
+Define the objective function
+
+$$
+\mathcal{J}(W)=
+\|Y-XW\|_F^2+
+\lambda\operatorname{Tr}(WLW^\top).
+$$
+
+The differential of the reconstruction term is
+
+$$
+d\|Y-XW\|_F^2
+=
+2\operatorname{Tr}
+\left[(XW-Y)^\top X\,dW\right].
+$$
+
+For symmetric $L$, the spatial differential is
+
+$$
+d\operatorname{Tr}(WLW^\top)
+=
+2\operatorname{Tr}\left[(WL)^\top dW\right].
+$$
+
+Combining both components yields
+
+$$
+\nabla_W\mathcal{J}(W)
+=
+2X^\top(XW-Y)+2\lambda WL.
+$$
+
+The Hessian under column-wise vectorization is
+
+$$
+H_\lambda=
+2\left[
+I_S\otimes X^\top X+
+\lambda L\otimes I_K
+\right].
+$$
+
+The objective is convex whenever $\lambda\geq0$.
+Full column rank of $X$ is sufficient for strict convexity
+and uniqueness of the unconstrained minimizer.
+
+### 7.6 Sylvester Equation and Kronecker Representation
+
+The first-order stationarity condition is
+
+$$
+X^\top XW+\lambda WL=X^\top Y.
+$$
+
+This constitutes a Sylvester matrix equation.
+
+Using the identity
+
+$$
+\operatorname{vec}(ABC)
+=
+(C^\top\otimes A)\operatorname{vec}(B),
+$$
+
+the corresponding linear system becomes
+
+$$
+\left[
+I_S\otimes X^\top X+
+\lambda L\otimes I_K
+\right]\operatorname{vec}(W)
+=
+\operatorname{vec}(X^\top Y).
+$$
+
+Although this representation is theoretically useful, explicit
+construction of the Kronecker matrix is computationally
+prohibitive for large spatial transcriptomic datasets.
+
+### 7.7 Spectral Decomposition and Graph Filtering
+
+Consider the eigendecompositions
+
+$$
+X^\top X=UBU^\top,
+\qquad
+L=QMQ^\top,
+$$
+
+where
+
+$$
+B=\operatorname{diag}(b_1,\ldots,b_K),
+\qquad
+M=\operatorname{diag}(\mu_1,\ldots,\mu_S).
+$$
+
+Define the transformed coefficient matrix
+
+$$
+Z=U^\top WQ.
+$$
+
+The Sylvester equation then reduces elementwise to
+
+$$
+(b_i+\lambda\mu_j)Z_{ij}
+=
+(U^\top X^\top YQ)_{ij}.
+$$
+
+Hence,
+
+$$
+\widehat Z_{ij}
+=
+\frac{(U^\top X^\top YQ)_{ij}}
+{b_i+\lambda\mu_j}.
+$$
+
+The corresponding spectral shrinkage factor is
+
+$$
+h_{ij}(\lambda)
+=
+\frac{b_i}{b_i+\lambda\mu_j}.
+$$
+
+High-frequency graph components undergo stronger attenuation,
+providing a spectral interpretation of spatial regularization
+as a graph-based low-pass filter.
+
+### 7.8 Conditional Autoregressive Prior
+
+For the spatial abundance field associated with cell type $k$,
+define
+
+$$
+u_k=W_{k,:}^\top.
+$$
+
+An intrinsic Gaussian conditional autoregressive prior admits
+the formal density
+
+$$
+p(u_k\mid\tau)
+\propto
+\exp\left(-\frac{\tau}{2}u_k^\top Lu_k\right).
+$$
+
+The corresponding full conditional distribution is
+
+$$
+u_{ks}\mid u_{k,-s},\tau
+\sim
+\mathcal{N}
+\left(
+\frac{\sum_r A_{sr}u_{kr}}{D_{ss}},
+\frac{1}{\tau D_{ss}}
+\right).
+$$
+
+The conditional expectation is therefore a weighted average
+of neighboring spatial abundances.
+
+Combining the Gaussian working likelihood with the CAR penalty
+produces the negative log-posterior
+
+$$
+-\log p(W\mid Y)
+=
+\frac{1}{2\sigma^2}\|Y-XW\|_F^2
++
+\frac{\tau}{2}\operatorname{Tr}(WLW^\top)
++C.
+$$
+
+The relationship between regularization and prior precision is
+
+$$
+\lambda=\sigma^2\tau.
+$$
+
+The intrinsic CAR prior is improper without an identifying
+constraint or other suitable treatment of the graph null space.
+This simplified formulation provides a probabilistic motivation
+for the implemented Laplacian penalty rather than an exact
+reproduction of the original CARD probability model.
+
+### 7.9 Karush-Kuhn-Tucker Optimality Conditions
+
+The nonnegative optimization problem admits the Lagrangian
+
+$$
+\mathscr{L}(W,\Gamma)
+=
+\mathcal{J}(W)-\operatorname{Tr}(\Gamma^\top W).
+$$
+
+The necessary and sufficient KKT conditions for this convex
+problem are
+
+$$
+W\geq0,\qquad \Gamma\geq0,
+$$
+
+$$
+2X^\top(XW-Y)+2\lambda WL-\Gamma=0,
+$$
+
+$$
+\Gamma\odot W=0.
+$$
+
+Complementary slackness characterizes the relationship between
+active nonnegativity constraints and the estimated cell-type
+abundances.
+
+### 7.10 Projected Adaptive Moment Estimation
+
+Let the stochastic or full-batch gradient be
+
+$$
+g_t=\nabla_W\mathcal{J}(W_{t-1}).
+$$
+
+The Adam first- and second-moment estimates are
+
+$$
+m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,
+$$
+
+$$
+v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^{\odot2}.
+$$
+
+Bias-corrected moment estimates are
+
+$$
+\widehat m_t=\frac{m_t}{1-\beta_1^t},
+\qquad
+\widehat v_t=\frac{v_t}{1-\beta_2^t}.
+$$
+
+The projected update is
+
+$$
+W_t=
+\max\left\{
+0,
+W_{t-1}-
+\eta\frac{\widehat m_t}
+{\sqrt{\widehat v_t}+\epsilon}
+\right\}.
+$$
+
+All nonlinear operations are applied elementwise.
+The projection preserves nonnegativity throughout optimization.
+
+For mini-batch implementations, spatial edges crossing batch
+boundaries require explicit treatment to preserve the intended
+full-graph objective.
+
+## 8. Statistical Properties of the Regularized Estimator
+
+### 8.1 Bias-Variance Decomposition
+
+Under the correctly specified unconstrained Gaussian linear model,
+the spectral estimator has expectation
+
+$$
+\mathbb{E}[\widehat Z_{ij}]
+=
+\frac{b_i}{b_i+\lambda\mu_j}Z_{ij}^{*}.
+$$
+
+Its regularization-induced bias is
+
+$$
+\operatorname{Bias}(\widehat Z_{ij})
+=
+-\frac{\lambda\mu_j}
+{b_i+\lambda\mu_j}Z_{ij}^{*}.
+$$
+
+Under independent homoscedastic errors,
+
+$$
+\operatorname{Var}(\widehat Z_{ij})
+=
+\frac{\sigma^2b_i}
+{(b_i+\lambda\mu_j)^2}.
+$$
+
+Consequently,
+
+$$
+\operatorname{MSE}_{ij}(\lambda)
+=
+\frac{
+\lambda^2\mu_j^2(Z_{ij}^{*})^2+
+\sigma^2b_i
+}{
+(b_i+\lambda\mu_j)^2
+}.
+$$
+
+This decomposition formally explains the statistical trade-off
+between variance reduction and regularization-induced bias.
+
+### 8.2 Effective Degrees of Freedom
+
+Define the vectorized design and penalty matrices
+
+$$
+\mathcal{X}=I_S\otimes X,
+\qquad
+P=L\otimes I_K.
+$$
+
+The unconstrained smoothing matrix is
+
+$$
+S_\lambda=
+\mathcal{X}
+(\mathcal{X}^\top\mathcal{X}+\lambda P)^{-1}
+\mathcal{X}^\top.
+$$
+
+Its effective degrees of freedom are
+
+$$
+\operatorname{df}(\lambda)
+=
+\operatorname{Tr}(S_\lambda)
+=
+\sum_{i=1}^{K}\sum_{j=1}^{S}
+\frac{b_i}{b_i+\lambda\mu_j}.
+$$
+
+Increasing regularization reduces model flexibility by
+attenuating nonconstant spatial components.
+
+### 8.3 Frequentist Sampling Covariance
+
+Let
+
+$$
+M_\lambda=
+\mathcal{X}^\top\mathcal{X}+\lambda P.
+$$
+
+The sampling covariance of the unconstrained estimator is
+
+$$
+\operatorname{Cov}(\widehat w_\lambda)
+=
+\sigma^2M_\lambda^{-1}
+\mathcal{X}^\top\mathcal{X}
+M_\lambda^{-1}.
+$$
+
+This expression differs from the Bayesian posterior covariance,
+which additionally reflects the assumed prior precision.
+
+The covariance expression does not directly account for
+nonnegativity constraints or post-hoc normalization.
+
+### 8.4 Compositional Normalization and the Delta Method
+
+Cell-type composition vectors belong to the probability simplex
+
+$$
+\Delta^{K-1}
+=
+\left\{
+p\in\mathbb{R}^{K}:
+p_k\geq0,\;
+\sum_{k=1}^{K}p_k=1
+\right\}.
+$$
+
+For a nonzero nonnegative abundance vector,
+
+$$
+p=g(w)=\frac{w}{\mathbf{1}^\top w}.
+$$
+
+The Jacobian of the normalization mapping is
+
+$$
+J_g(w)
+=
+\frac{I_K}{\mathbf{1}^\top w}
+-
+\frac{w\mathbf{1}^\top}
+{(\mathbf{1}^\top w)^2}.
+$$
+
+Given an abundance covariance matrix $\Sigma_w$,
+the multivariate delta method gives
+
+$$
+\operatorname{Cov}(\widehat p)
+\approx
+J_g(w)\Sigma_wJ_g(w)^\top.
+$$
+
+The resulting covariance matrix is singular because the
+normalized components satisfy a deterministic sum constraint.
+
+### 8.5 Hyperparameter Selection and Spatial Cross-Validation
+
+For a candidate regularization grid,
+
+$$
+\Lambda=\{0.01,0.1,1,10\},
+$$
+
+a general cross-validation criterion is
+
+$$
+\operatorname{CV}(\lambda)
+=
+\frac{1}{F}
+\sum_{f=1}^{F}
+\mathcal{E}_f(\lambda).
+$$
+
+The selected regularization coefficient satisfies
+
+$$
+\widehat\lambda=
+\underset{\lambda\in\Lambda}{\operatorname{argmin}}
+\operatorname{CV}(\lambda).
+$$
+
+Spatial dependence can invalidate independence assumptions
+under conventional random partitioning. Spatially blocked
+validation and careful exclusion of held-out information
+constitute important methodological extensions.
+
+## 9. Advanced Statistical Extensions
+
+The following formulations represent theoretical extensions
+rather than additional experiments reported in the original study.
+
+### 9.1 Generalized Least Squares
+
+When gene-level measurement errors exhibit covariance
+$\Sigma_G$, a generalized reconstruction objective is
+
+$$
+\mathcal{J}_{GLS}(W)
+=
+\operatorname{Tr}
+\left[
+(Y-XW)^\top\Sigma_G^{-1}(Y-XW)
+\right]
++
+\lambda\operatorname{Tr}(WLW^\top).
+$$
+
+Its gradient is
+
+$$
+\nabla_W\mathcal{J}_{GLS}
+=
+2X^\top\Sigma_G^{-1}(XW-Y)
++
+2\lambda WL.
+$$
+
+### 9.2 Adaptive Spatial Regularization
+
+Spatially heterogeneous tissue boundaries motivate
+edge-specific regularization coefficients.
+
+$$
+\mathcal{R}_{adaptive}(W)
+=
+\frac{1}{2}
+\sum_{s,r}
+\lambda_{sr}A_{sr}
+\|w_s-w_r\|_2^2.
+$$
+
+A symmetric and nonnegative adaptive weighting scheme
+preserves convexity while allowing the strength of spatial
+smoothing to vary across tissue regions.
+
+### 9.3 Negative Binomial Observation Model
+
+For raw transcriptomic counts, a negative binomial model
+provides an alternative to Gaussian reconstruction.
+
+$$
+Y_{gs}\sim\operatorname{NB}(\mu_{gs},\phi_g),
+$$
+
+$$
+\mu_{gs}
+=
+l_s\sum_{k=1}^{K}X_{gk}W_{ks},
+$$
+
+where $l_s$ denotes a spatial-location-specific library-size
+factor.
+
+Under a mean-dispersion parameterization,
+
+$$
+\operatorname{Var}(Y_{gs})
+=
+\mu_{gs}+\phi_g\mu_{gs}^{2}.
+$$
+
+A spatially regularized likelihood estimator may be defined as
+
+$$
+\widehat W=
+\underset{W\geq0}{\operatorname{argmin}}
+\left\{
+-\ell_{\mathrm{NB}}(W)
++
+\lambda\operatorname{Tr}(WLW^\top)
+\right\}.
+$$
+
+### 9.4 Bayesian Posterior Precision
+
+For the unconstrained Gaussian model with a suitable
+Gaussian prior, the posterior precision matrix is
+
+$$
+Q_{\mathrm{post}}
+=
+\sigma^{-2}(I_S\otimes X^\top X)
++
+\tau(L\otimes I_K).
+$$
+
+When this matrix is positive definite,
+
+$$
+\Sigma_{\mathrm{post}}
+=
+Q_{\mathrm{post}}^{-1}.
+$$
+
+Posterior uncertainty may subsequently be propagated
+through the compositional normalization mapping.
+
+Nonnegativity or simplex constraints alter the Gaussian
+posterior structure and require additional computational
+treatment.
+
+## 10. Mathematical and Statistical References
+
+1. Ma, Y., and Zhou, X. (2022). Spatially informed cell-type
+   deconvolution for spatial transcriptomics.
+   *Nature Biotechnology*, 40, 1349–1359.
+
+2. Besag, J. (1974). Spatial interaction and the statistical
+   analysis of lattice systems.
+   *Journal of the Royal Statistical Society: Series B*,
+   36(2), 192–236.
+
+3. Belkin, M., Niyogi, P., and Sindhwani, V. (2006).
+   Manifold regularization: A geometric framework for
+   learning from labeled and unlabeled examples.
+   *Journal of Machine Learning Research*, 7, 2399–2434.
+
+4. Boyd, S., and Vandenberghe, L. (2004).
+   *Convex Optimization*. Cambridge University Press.
+
+5. Kingma, D. P., and Ba, J. (2015).
+   Adam: A method for stochastic optimization.
+   *International Conference on Learning Representations*.
+
+6. Aitchison, J. (1986).
+   *The Statistical Analysis of Compositional Data*.
+   Chapman and Hall.
+
+7. Rue, H., and Held, L. (2005).
+   *Gaussian Markov Random Fields: Theory and Applications*.
+   Chapman and Hall/CRC.
+
+---
+
