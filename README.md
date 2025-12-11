@@ -1025,3 +1025,1138 @@ treatment.
 
 ---
 
+
+---
+
+## 11. Advanced Mathematical Theory and Statistical Analysis
+
+The following theoretical developments characterize the mathematical properties of graph-regularized spatial deconvolution. These analytical results constitute theoretical extensions of the computational framework rather than additional empirical experiments.
+
+### 11.1 Functional Analytic Formulation
+
+Consider the finite-dimensional Hilbert space
+
+```math
+\mathcal{H}=\mathbb{R}^{K\times S}
+```
+
+equipped with the Frobenius inner product
+
+```math
+\langle U,V\rangle_F=\mathrm{Tr}(U^\top V).
+```
+
+Define the linear operator
+
+```math
+\mathcal{A}_{\lambda}(W)=X^\top XW+\lambda WL.
+```
+
+For a symmetric graph Laplacian, the operator is self-adjoint:
+
+```math
+\langle U,\mathcal{A}_{\lambda}(V)\rangle_F
+=
+\langle\mathcal{A}_{\lambda}(U),V\rangle_F.
+```
+
+Moreover,
+
+```math
+\langle W,\mathcal{A}_{\lambda}(W)\rangle_F
+=
+\|XW\|_F^2+\lambda\|WL^{1/2}\|_F^2.
+```
+
+**Proposition 1 — Coercivity and Well-Posedness.**
+
+Suppose that the reference Gram matrix is positive definite:
+
+```math
+b_{\min}=\lambda_{\min}(X^\top X)>0.
+```
+
+Then
+
+```math
+\langle W,\mathcal{A}_{\lambda}(W)\rangle_F
+\geq b_{\min}\|W\|_F^2.
+```
+
+By the Cauchy-Schwarz inequality,
+
+```math
+b_{\min}\|W\|_F^2
+\leq
+\|W\|_F\|\mathcal{A}_{\lambda}(W)\|_F.
+```
+
+Consequently,
+
+```math
+\|\mathcal{A}_{\lambda}(W)\|_F
+\geq b_{\min}\|W\|_F.
+```
+
+The inverse operator exists and satisfies
+
+```math
+\|\mathcal{A}_{\lambda}^{-1}\|_{\mathrm{op}}
+\leq b_{\min}^{-1}.
+```
+
+This establishes existence, uniqueness, and continuous dependence on the observed expression matrix.
+
+### 11.2 Spectral Analysis of the Hessian
+
+Define
+
+```math
+B=X^\top X,
+\qquad
+H_{\lambda}=2(I_S\otimes B+\lambda L\otimes I_K).
+```
+
+Consider the orthogonal eigendecompositions
+
+```math
+B=U\mathrm{diag}(b_1,\ldots,b_K)U^\top,
+```
+
+```math
+L=Q\mathrm{diag}(\mu_1,\ldots,\mu_S)Q^\top.
+```
+
+Using the Kronecker product identity,
+
+```math
+(A\otimes B)(u\otimes v)=(Au)\otimes(Bv),
+```
+
+the Hessian eigenstructure satisfies
+
+```math
+H_{\lambda}(q_j\otimes u_i)
+=
+2(b_i+\lambda\mu_j)(q_j\otimes u_i).
+```
+
+Therefore,
+
+```math
+\mathrm{spec}(H_{\lambda})
+=
+\{2(b_i+\lambda\mu_j)\}_{i=1,j=1}^{K,S}.
+```
+
+The extreme eigenvalues are
+
+```math
+\lambda_{\min}(H_{\lambda})=2b_{\min},
+```
+
+```math
+\lambda_{\max}(H_{\lambda})
+=
+2(b_{\max}+\lambda\mu_{\max}).
+```
+
+The spectral condition number becomes
+
+```math
+\kappa(H_{\lambda})
+=
+\frac{b_{\max}+\lambda\mu_{\max}}{b_{\min}}.
+```
+
+Spatial regularization introduces statistical stabilization through spectral shrinkage, although excessive regularization may increase the numerical condition number of the full optimization problem.
+
+### 11.3 Operator Perturbation and Stability
+
+Suppose that
+
+```math
+\widetilde Y=Y+\Delta Y.
+```
+
+For fixed reference and graph matrices,
+
+```math
+\mathcal{A}_{\lambda}(\Delta W)=X^\top\Delta Y.
+```
+
+Thus,
+
+```math
+\Delta W=\mathcal{A}_{\lambda}^{-1}(X^\top\Delta Y).
+```
+
+The induced stability bound is
+
+```math
+\|\Delta W\|_F
+\leq
+\frac{\|X\|_2}{b_{\min}}\|\Delta Y\|_F.
+```
+
+A sharper spectral representation is
+
+```math
+\|\Delta W\|_F^2
+=
+\sum_{i=1}^{K}\sum_{j=1}^{S}
+\frac{|(U^\top X^\top\Delta YQ)_{ij}|^2}
+{(b_i+\lambda\mu_j)^2}.
+```
+
+Now consider a perturbed Laplacian
+
+```math
+\widetilde L=L+\Delta L.
+```
+
+The resolvent identity yields
+
+```math
+\widetilde{\mathcal A}_{\lambda}^{-1}
+-
+\mathcal A_{\lambda}^{-1}
+=
+-\widetilde{\mathcal A}_{\lambda}^{-1}
+(\widetilde{\mathcal A}_{\lambda}-\mathcal A_{\lambda})
+\mathcal A_{\lambda}^{-1}.
+```
+
+Provided that both graph Laplacians are positive semidefinite,
+
+```math
+\|\widetilde W-W\|_F
+\leq
+\frac{\lambda}{b_{\min}}
+\|W\|_F\|\Delta L\|_2.
+```
+
+This inequality quantifies the propagation of graph construction uncertainty into latent abundance estimation.
+
+### 11.4 Nonasymptotic Statistical Error Analysis
+
+Assume the Gaussian working model
+
+```math
+Y=XW_0+E,
+\qquad
+E_{gs}\sim\mathcal N(0,\sigma^2),
+```
+
+with independent errors and a fixed full-rank reference matrix.
+
+Define the vectorized quantities
+
+```math
+w_0=\mathrm{vec}(W_0),
+\qquad
+\mathcal X=I_S\otimes X,
+\qquad
+P=L\otimes I_K.
+```
+
+Let
+
+```math
+M_{\lambda}=\mathcal X^\top\mathcal X+\lambda P.
+```
+
+The unconstrained regularized estimator is
+
+```math
+\widehat w_{\lambda}
+=
+M_{\lambda}^{-1}\mathcal X^\top y.
+```
+
+Its exact error decomposition is
+
+```math
+\widehat w_{\lambda}-w_0
+=
+-\lambda M_{\lambda}^{-1}Pw_0
++
+M_{\lambda}^{-1}\mathcal X^\top e.
+```
+
+The deterministic bias satisfies
+
+```math
+\|\mathrm{Bias}(\widehat w_{\lambda})\|_2
+\leq
+\frac{\lambda}{b_{\min}}\|Pw_0\|_2.
+```
+
+The sampling covariance is
+
+```math
+C_{\lambda}
+=
+\sigma^2M_{\lambda}^{-1}
+\mathcal X^\top\mathcal X
+M_{\lambda}^{-1}.
+```
+
+The exact quadratic risk becomes
+
+```math
+\mathbb E\|\widehat w_{\lambda}-w_0\|_2^2
+=
+\lambda^2\|M_{\lambda}^{-1}Pw_0\|_2^2
++
+\mathrm{Tr}(C_{\lambda}).
+```
+
+**Proposition 2 — Gaussian Concentration.**
+
+For every positive real number t,
+
+```math
+\Pr\left(
+\|\widehat w_{\lambda}-\mathbb E\widehat w_{\lambda}\|_2^2
+>
+\mathrm{Tr}(C_{\lambda})
++
+2\sqrt{\mathrm{Tr}(C_{\lambda}^2)t}
++
+2\|C_{\lambda}\|_2t
+\right)
+\leq e^{-t}.
+```
+
+Consequently, with probability at least
+
+```math
+1-e^{-t},
+```
+
+the estimation error is bounded by
+
+```math
+\|\widehat w_{\lambda}-w_0\|_2
+\leq
+\frac{\lambda}{b_{\min}}\|Pw_0\|_2
++
+\sqrt{
+\mathrm{Tr}(C_{\lambda})
++
+2\sqrt{\mathrm{Tr}(C_{\lambda}^2)t}
++
+2\|C_{\lambda}\|_2t
+}.
+```
+
+The result provides finite-sample statistical guarantees without requiring asymptotic normality.
+
+### 11.5 Spectral Risk and Oracle Regularization
+
+Let
+
+```math
+Z_0=U^\top W_0Q.
+```
+
+The transformed estimator admits the representation
+
+```math
+\widehat Z_{ij}
+=
+\frac{b_i Z_{0,ij}+\xi_{ij}}
+{b_i+\lambda\mu_j},
+```
+
+where
+
+```math
+\xi_{ij}\sim\mathcal N(0,\sigma^2b_i).
+```
+
+The expectation and variance are
+
+```math
+\mathbb E[\widehat Z_{ij}]
+=
+\frac{b_i}{b_i+\lambda\mu_j}Z_{0,ij},
+```
+
+```math
+\mathrm{Var}(\widehat Z_{ij})
+=
+\frac{\sigma^2b_i}{(b_i+\lambda\mu_j)^2}.
+```
+
+The integrated quadratic risk is
+
+```math
+R(\lambda)
+=
+\sum_{i=1}^{K}\sum_{j=1}^{S}
+\frac{
+\lambda^2\mu_j^2Z_{0,ij}^2+\sigma^2b_i
+}{
+(b_i+\lambda\mu_j)^2
+}.
+```
+
+Differentiating with respect to regularization strength,
+
+```math
+R'(\lambda)
+=
+2\sum_{i=1}^{K}\sum_{j=1}^{S}
+\frac{
+b_i\mu_j(\lambda\mu_jZ_{0,ij}^2-\sigma^2)
+}{
+(b_i+\lambda\mu_j)^3
+}.
+```
+
+For an individual nonconstant spectral component with nonzero signal, the oracle parameter is
+
+```math
+\lambda_{ij}^{*}
+=
+\frac{\sigma^2}{\mu_jZ_{0,ij}^2}.
+```
+
+A global smoothing parameter cannot generally minimize the risk of every spectral component simultaneously. This theoretical incompatibility motivates frequency-dependent regularization.
+
+### 11.6 Stein's Unbiased Risk Estimation
+
+Define the linear smoothing matrix
+
+```math
+S_{\lambda}
+=
+\mathcal X M_{\lambda}^{-1}\mathcal X^\top.
+```
+
+The fitted expression vector is
+
+```math
+\widehat y_{\lambda}=S_{\lambda}y.
+```
+
+Under Gaussian observation noise with known variance, Stein's unbiased risk estimator is
+
+```math
+\mathrm{SURE}(\lambda)
+=
+\|y-\widehat y_{\lambda}\|_2^2
++
+2\sigma^2\mathrm{Tr}(S_{\lambda})
+-
+GS\sigma^2.
+```
+
+Its expectation satisfies
+
+```math
+\mathbb E[\mathrm{SURE}(\lambda)]
+=
+\mathbb E\|\widehat y_{\lambda}-\mathcal Xw_0\|_2^2.
+```
+
+The effective degrees of freedom are
+
+```math
+\mathrm{df}(\lambda)
+=
+\sum_{i=1}^{K}\sum_{j=1}^{S}
+\frac{b_i}{b_i+\lambda\mu_j}.
+```
+
+The first derivative is
+
+```math
+\frac{d}{d\lambda}\mathrm{df}(\lambda)
+=
+-\sum_{i,j}
+\frac{b_i\mu_j}{(b_i+\lambda\mu_j)^2}
+\leq0.
+```
+
+The second derivative satisfies
+
+```math
+\frac{d^2}{d\lambda^2}\mathrm{df}(\lambda)
+=
+2\sum_{i,j}
+\frac{b_i\mu_j^2}{(b_i+\lambda\mu_j)^3}
+\geq0.
+```
+
+Therefore, effective model complexity is a nonincreasing and convex function of regularization strength.
+
+### 11.7 Strong Convexity and Projected Gradient Convergence
+
+Consider the objective
+
+```math
+f(W)
+=
+\frac12\|Y-XW\|_F^2
++
+\frac{\lambda}{2}\mathrm{Tr}(WLW^\top).
+```
+
+Its gradient is
+
+```math
+\nabla f(W)=X^\top(XW-Y)+\lambda WL.
+```
+
+For arbitrary matrices U and V,
+
+```math
+\langle\nabla f(U)-\nabla f(V),U-V\rangle_F
+\geq
+b_{\min}\|U-V\|_F^2.
+```
+
+The gradient satisfies the Lipschitz condition
+
+```math
+\|\nabla f(U)-\nabla f(V)\|_F
+\leq
+L_f\|U-V\|_F,
+```
+
+where
+
+```math
+L_f=b_{\max}+\lambda\mu_{\max},
+\qquad
+m_f=b_{\min}.
+```
+
+Define the nonnegative feasible set
+
+```math
+\mathcal C=\mathbb R_{+}^{K\times S}.
+```
+
+The projected gradient iteration is
+
+```math
+W_{t+1}
+=
+\Pi_{\mathcal C}(W_t-\eta\nabla f(W_t)).
+```
+
+The projection satisfies
+
+```math
+[\Pi_{\mathcal C}(W)]_{ks}=\max(0,W_{ks}).
+```
+
+For the step size
+
+```math
+\eta=\frac{2}{L_f+m_f},
+```
+
+nonexpansiveness of the Euclidean projection and the quadratic Hessian spectrum imply
+
+```math
+\|W_{t+1}-W^*\|_F
+\leq
+\frac{L_f-m_f}{L_f+m_f}
+\|W_t-W^*\|_F.
+```
+
+Repeated application gives
+
+```math
+\|W_t-W^*\|_F
+\leq
+\left(\frac{L_f-m_f}{L_f+m_f}\right)^t
+\|W_0-W^*\|_F.
+```
+
+This establishes deterministic linear convergence under strong convexity. The result does not automatically extend to stochastic Adam iterations.
+
+### 11.8 Convex Duality and Optimality Certificates
+
+Consider the primal optimization problem
+
+```math
+\min_{w\geq0}
+\left\{
+\frac12w^\top Mw-c^\top w
+\right\},
+```
+
+where
+
+```math
+M=\mathcal X^\top\mathcal X+\lambda P,
+\qquad
+c=\mathcal X^\top y.
+```
+
+Introduce the nonnegative Lagrange multiplier
+
+```math
+\gamma\geq0.
+```
+
+The Lagrangian is
+
+```math
+\mathcal L(w,\gamma)
+=
+\frac12w^\top Mw-(c+\gamma)^\top w.
+```
+
+The stationary primal variable satisfies
+
+```math
+Mw=c+\gamma.
+```
+
+Hence,
+
+```math
+w(\gamma)=M^{-1}(c+\gamma).
+```
+
+Substitution gives the dual function
+
+```math
+g(\gamma)
+=
+-\frac12(c+\gamma)^\top M^{-1}(c+\gamma).
+```
+
+The dual problem is
+
+```math
+\max_{\gamma\geq0}
+-\frac12(c+\gamma)^\top M^{-1}(c+\gamma).
+```
+
+Strong duality follows from strict feasibility and convexity.
+
+The primal-dual optimality conditions are
+
+```math
+Mw^*-c-\gamma^*=0,
+```
+
+```math
+w^*\geq0,\qquad
+\gamma^*\geq0,\qquad
+w^*\odot\gamma^*=0.
+```
+
+For feasible primal and dual variables, the duality gap is
+
+```math
+f(w)-g(\gamma)
+=
+\frac12
+\|M^{1/2}w-M^{-1/2}(c+\gamma)\|_2^2
++
+\gamma^\top w.
+```
+
+The gap is nonnegative and vanishes at a primal-dual optimum, providing a computational certificate of global optimality.
+
+### 11.9 Fisher Information and Cramer-Rao Theory
+
+The Gaussian log-likelihood is
+
+```math
+\ell(w)
+=
+-\frac{1}{2\sigma^2}
+\|y-\mathcal Xw\|_2^2+C.
+```
+
+The score vector is
+
+```math
+U(w)
+=
+\sigma^{-2}\mathcal X^\top(y-\mathcal Xw).
+```
+
+The expected information matrix is
+
+```math
+\mathcal I(w)
+=
+-\mathbb E[\nabla^2\ell(w)]
+=
+\sigma^{-2}(I_S\otimes X^\top X).
+```
+
+For an unbiased estimator satisfying the standard regularity conditions,
+
+```math
+\mathrm{Cov}(\widehat w)
+\succeq
+\mathcal I(w)^{-1}.
+```
+
+In particular,
+
+```math
+\mathcal I(w)^{-1}
+=
+\sigma^2
+(I_S\otimes(X^\top X)^{-1}).
+```
+
+The regularized estimator introduces bias and is therefore not directly governed by the unbiased Cramer-Rao lower bound.
+
+### 11.10 Local Asymptotic Regularization Theory
+
+Consider a fixed-dimensional sequence of experiments with independent expression replicates and normalized empirical loss.
+
+Suppose that
+
+```math
+\sqrt n(\widehat w_{\mathrm{OLS},n}-w_0)
+\xrightarrow{d}
+\mathcal N(0,\Sigma).
+```
+
+Define
+
+```math
+B=\mathcal X^\top\mathcal X
+```
+
+and
+
+```math
+\widehat w_{\lambda_n,n}
+=
+(B+\lambda_nP)^{-1}B\widehat w_{\mathrm{OLS},n}.
+```
+
+The matrix resolvent expansion gives
+
+```math
+(B+\lambda_nP)^{-1}
+=
+B^{-1}
+-
+\lambda_nB^{-1}PB^{-1}
++
+O(\lambda_n^2).
+```
+
+Consequently,
+
+```math
+\widehat w_{\lambda_n,n}-w_0
+=
+(\widehat w_{\mathrm{OLS},n}-w_0)
+-
+\lambda_nB^{-1}Pw_0
++
+o_p(n^{-1/2}),
+```
+
+provided that
+
+```math
+\lambda_n\to0,
+\qquad
+\sqrt n\lambda_n\to c<\infty.
+```
+
+By Slutsky's theorem,
+
+```math
+\sqrt n(\widehat w_{\lambda_n,n}-w_0)
+\xrightarrow{d}
+\mathcal N(-cB^{-1}Pw_0,\Sigma).
+```
+
+When
+
+```math
+\sqrt n\lambda_n\to0,
+```
+
+the first-order asymptotic bias disappears.
+
+The stated result assumes fixed dimensionality, appropriate replication, and inactive inequality constraints. Boundary-constrained and increasing-dimensional estimators require separate asymptotic analysis.
+
+### 11.11 Gaussian Markov Random Fields
+
+The intrinsic graph prior precision is
+
+```math
+Q_0=\tau(L\otimes I_K).
+```
+
+The likelihood precision is
+
+```math
+Q_Y=\sigma^{-2}(I_S\otimes X^\top X).
+```
+
+The posterior precision becomes
+
+```math
+Q_{\mathrm{post}}=Q_Y+Q_0.
+```
+
+Although the intrinsic prior precision is singular, a positive definite likelihood information matrix ensures a proper Gaussian posterior for fixed precision parameters.
+
+The unconstrained posterior distribution is
+
+```math
+w\mid y
+\sim
+\mathcal N(m_{\mathrm{post}},Q_{\mathrm{post}}^{-1}),
+```
+
+where
+
+```math
+m_{\mathrm{post}}
+=
+Q_{\mathrm{post}}^{-1}
+\sigma^{-2}\mathcal X^\top y.
+```
+
+The posterior covariance eigenvalues are
+
+```math
+v_{ij}^{\mathrm{post}}
+=
+\frac{1}{\sigma^{-2}b_i+\tau\mu_j}.
+```
+
+For an arbitrary linear functional
+
+```math
+T(w)=a^\top w,
+```
+
+the posterior distribution satisfies
+
+```math
+T(w)\mid y
+\sim
+\mathcal N
+\left(
+a^\top m_{\mathrm{post}},
+a^\top Q_{\mathrm{post}}^{-1}a
+\right).
+```
+
+Under nonnegativity restrictions, the posterior becomes a truncated multivariate Gaussian distribution.
+
+### 11.12 Fractional Graph Sobolev Regularization
+
+For positive real order r, define the fractional Laplacian
+
+```math
+L^r
+=
+Q\mathrm{diag}(\mu_1^r,\ldots,\mu_S^r)Q^\top.
+```
+
+The associated graph Sobolev seminorm is
+
+```math
+|W|_{H_L^r}^2
+=
+\mathrm{Tr}(WL^rW^\top).
+```
+
+A corresponding estimator is
+
+```math
+\widehat W_{\lambda,r}
+=
+\underset{W\geq0}{\mathrm{argmin}}
+\left\{
+\|Y-XW\|_F^2
++
+\lambda\mathrm{Tr}(WL^rW^\top)
+\right\}.
+```
+
+The unconstrained spectral solution becomes
+
+```math
+\widehat Z_{ij}
+=
+\frac{(U^\top X^\top YQ)_{ij}}
+{b_i+\lambda\mu_j^r}.
+```
+
+The corresponding shrinkage function is
+
+```math
+h_{ij}(\lambda,r)
+=
+\frac{b_i}{b_i+\lambda\mu_j^r}.
+```
+
+This generalizes first-order graph regularization to a broader class of spectral smoothness assumptions.
+
+### 11.13 Graph Total Variation and Proximal Optimization
+
+Quadratic graph regularization may obscure abrupt tissue boundaries.
+
+Define the vector-valued graph total variation penalty
+
+```math
+\mathcal R_{\mathrm{TV}}(W)
+=
+\sum_{(s,r)\in\mathcal E}
+a_{sr}\|w_s-w_r\|_2.
+```
+
+Let C denote an oriented graph incidence matrix. Then
+
+```math
+\mathcal R_{\mathrm{TV}}(W)
+=
+\sum_e a_e\|(WC)_{:,e}\|_2.
+```
+
+Introduce the auxiliary variable
+
+```math
+Z=WC.
+```
+
+The resulting splitting problem is
+
+```math
+\min_{W\geq0,Z}
+\frac12\|Y-XW\|_F^2
++
+\lambda\sum_e a_e\|Z_{:,e}\|_2
+```
+
+subject to
+
+```math
+WC-Z=0.
+```
+
+The scaled augmented Lagrangian is
+
+```math
+\mathcal L_{\rho}(W,Z,U)
+=
+\frac12\|Y-XW\|_F^2
++
+\lambda\sum_e a_e\|Z_{:,e}\|_2
++
+\frac{\rho}{2}\|WC-Z+U\|_F^2
+-
+\frac{\rho}{2}\|U\|_F^2.
+```
+
+The proximal solution for an individual edge is
+
+```math
+Z_{:,e}
+=
+\left(
+1-\frac{\lambda a_e}{\rho\|v_e\|_2}
+\right)_+v_e.
+```
+
+The solution is defined as zero when the input vector is zero.
+
+The scaled dual update is
+
+```math
+U^{(t+1)}
+=
+U^{(t)}+W^{(t+1)}C-Z^{(t+1)}.
+```
+
+The total variation formulation permits piecewise-constant spatial fields and provides an alternative to globally quadratic smoothing.
+
+### 11.14 Compositional Geometry and Differential Analysis
+
+Cell-type compositions belong to the probability simplex
+
+```math
+\Delta^{K-1}
+=
+\{p\in\mathbb R_+^K:\mathbf1^\top p=1\}.
+```
+
+For strictly positive compositions, define the centered log-ratio transformation
+
+```math
+\mathrm{clr}(p)_k
+=
+\log p_k-\frac1K\sum_{j=1}^{K}\log p_j.
+```
+
+Let the orthonormal contrast basis satisfy
+
+```math
+V^\top V=I_{K-1},
+\qquad
+V^\top\mathbf1=0.
+```
+
+The isometric log-ratio coordinates are
+
+```math
+z=V^\top\log p.
+```
+
+The inverse transformation is
+
+```math
+p_k
+=
+\frac{\exp((Vz)_k)}
+{\sum_{j=1}^{K}\exp((Vz)_j)}.
+```
+
+The Jacobian matrix is
+
+```math
+J(z)
+=
+(\mathrm{diag}(p)-pp^\top)V.
+```
+
+Given a covariance matrix in log-ratio coordinates,
+
+```math
+\Sigma_p
+\approx
+J(z)\Sigma_zJ(z)^\top.
+```
+
+The deterministic simplex constraint implies
+
+```math
+\Sigma_p\mathbf1=0.
+```
+
+Consequently,
+
+```math
+\mathrm{rank}(\Sigma_p)\leq K-1.
+```
+
+A graph prior may be imposed directly on log-ratio coordinates through
+
+```math
+\mathcal R(Z)
+=
+\mathrm{Tr}(ZLZ^\top).
+```
+
+This formulation respects the intrinsic geometry of compositional data but introduces a nonlinear inverse problem.
+
+### 11.15 High-Dimensional Concentration and Effective Dimension
+
+For the Gaussian stochastic estimation component, define
+
+```math
+\zeta_{\lambda}
+=
+M_{\lambda}^{-1}\mathcal X^\top e.
+```
+
+Its covariance matrix is
+
+```math
+C_{\lambda}
+=
+\sigma^2M_{\lambda}^{-1}
+\mathcal X^\top\mathcal X
+M_{\lambda}^{-1}.
+```
+
+The effective rank is
+
+```math
+r_{\mathrm{eff}}(C_{\lambda})
+=
+\frac{\mathrm{Tr}(C_{\lambda})}
+{\|C_{\lambda}\|_2}.
+```
+
+Therefore,
+
+```math
+\mathbb E\|\zeta_{\lambda}\|_2^2
+=
+\|C_{\lambda}\|_2
+r_{\mathrm{eff}}(C_{\lambda}).
+```
+
+Under the joint spectral decomposition,
+
+```math
+\mathrm{Tr}(C_{\lambda})
+=
+\sigma^2
+\sum_{i=1}^{K}\sum_{j=1}^{S}
+\frac{b_i}{(b_i+\lambda\mu_j)^2}.
+```
+
+For the unregularized estimator,
+
+```math
+\mathrm{Tr}(C_0)
+=
+\sigma^2S\sum_{i=1}^{K}b_i^{-1}.
+```
+
+Since all graph eigenvalues are nonnegative,
+
+```math
+\mathrm{Tr}(C_{\lambda})
+\leq
+\mathrm{Tr}(C_0).
+```
+
+Thus, regularization monotonically reduces total sampling variance in the unconstrained Gaussian model, although the total quadratic risk may increase because of regularization bias.
+
+---
+
+## 12. Additional Mathematical References
+
+[1] Ma, Y., and Zhou, X. (2022). Spatially informed cell-type deconvolution for spatial transcriptomics. Nature Biotechnology, 40, 1349-1359.
+
+[2] Besag, J. (1974). Spatial interaction and the statistical analysis of lattice systems. Journal of the Royal Statistical Society: Series B, 36(2), 192-236.
+
+[3] Stein, C. M. (1981). Estimation of the mean of a multivariate normal distribution. Annals of Statistics, 9(6), 1135-1151.
+
+[4] Laurent, B., and Massart, P. (2000). Adaptive estimation of a quadratic functional by model selection. Annals of Statistics, 28(5), 1302-1338.
+
+[5] Boyd, S., and Vandenberghe, L. (2004). Convex Optimization. Cambridge University Press.
+
+[6] Rue, H., and Held, L. (2005). Gaussian Markov Random Fields: Theory and Applications. Chapman and Hall/CRC.
+
+[7] Aitchison, J. (1986). The Statistical Analysis of Compositional Data. Chapman and Hall.
+
+[8] Chung, F. R. K. (1997). Spectral Graph Theory. American Mathematical Society.
+
+[9] Nesterov, Y. (2004). Introductory Lectures on Convex Optimization: A Basic Course. Springer.
+
+[10] van der Vaart, A. W. (1998). Asymptotic Statistics. Cambridge University Press.
+
+[11] Rockafellar, R. T. (1970). Convex Analysis. Princeton University Press.
+
+[12] Boyd, S., Parikh, N., Chu, E., Peleato, B., and Eckstein, J. (2011). Distributed optimization and statistical learning via the alternating direction method of multipliers. Foundations and Trends in Machine Learning, 3(1), 1-122.
+
