@@ -1,0 +1,12 @@
+
+.DS_Store
+.ipynb_checkpoints/
+.virtual_documents/
+Untitled.ipynb
+brain_connectome.html
+destvi_baseline.py
+evaluation.py
+graph.py
+opt_card.py
+__pycache__/
+*.pyc
